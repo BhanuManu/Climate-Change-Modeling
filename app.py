@@ -20,17 +20,17 @@ yes = today - timedelta(days=1)
 fifteen_days_before = today - timedelta(days=50)
 
 print(yes)
-CO2=joblib.load("co2model.pkl")
-model_01 = load_model("my_model01.keras", custom_objects={'r2_score': r2_score})
-model_02 = load_model("my_model02.keras", custom_objects={'r2_score': r2_score})
-model_03 = load_model("model_03.keras")
-comodel =joblib.load("co2model.pkl")
-gdpmodel =joblib.load("gdpmodel.pkl")
-allmodel =joblib.load("allmodel.pkl")
-seamodel =joblib.load("seamodel.pkl")
-s1=joblib.load("standard_scaler01.pkl")
-s2=joblib.load("standard_scaler03.pkl")
-s3=joblib.load("scalernew.pkl")
+CO2=joblib.load("models/co2model.pkl")
+model_01 = load_model("models/my_model01.keras", custom_objects={'r2_score': r2_score})
+model_02 = load_model("models/my_model02.keras", custom_objects={'r2_score': r2_score})
+model_03 = load_model("models/model_03.keras")
+comodel =joblib.load("models/co2model.pkl")
+gdpmodel =joblib.load("models/gdpmodel.pkl")
+allmodel =joblib.load("models/allmodel.pkl")
+seamodel =joblib.load("models/seamodel.pkl")
+s1=joblib.load("models/standard_scaler01.pkl")
+s2=joblib.load("models/standard_scaler03.pkl")
+s3=joblib.load("models/scalernew.pkl")
 df = pd.DataFrame()
 api_key="RLTYQFT7L8EETXNQSXTUAH78U"
 api_link=f"https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/USA/{fifteen_days_before}/{yes}?unitGroup=metric&contentType=csv&include=days&key={api_key}"
@@ -127,7 +127,7 @@ def getConditions(a):
         cond.append("Snow")
     return cond
 
-CO2 = pd.read_csv("Co2Data.csv")
+CO2 = pd.read_csv("data/Co2Data.csv")
 def co2(CO2,i,today):
     a=CO2["co2"].values[-15:]
     b=CO2["year"].values[-15:]
@@ -156,7 +156,7 @@ def handleCO2(CO2,today):
     return CO2
 
 
-sea = pd.read_csv("sea_level_NASA.csv")
+sea = pd.read_csv("data/sea_level_NASA.csv")
 def getSeapredictions(sea):
     fives = list(sea["NASA (mm)"].values[-5:])
     fives.append(sea["Year"].values[-1])
@@ -180,10 +180,10 @@ def home():
     a,b=todayAndTom(m1,s1,50,model_01)
     c,d=todayAndTom(m2,s2,20,model_02)
     f1,f2=forecast()
-    sea = pd.read_csv("sea_level_NASA.csv")
+    sea = pd.read_csv("data/sea_level_NASA.csv")
     sea=handleSea(sea)
     seaData=[sea["NASA (mm)"].values[-1],sea["NASA (mm)"].values[-1]-sea["NASA (mm)"].values[-2]]
-    CO2=pd.read_csv("Co2Data.csv")
+    CO2=pd.read_csv("data/Co2Data.csv")
     CO2=handleCO2(CO2,today)
     cdata=[CO2["gdp"].values[-1],CO2["co2"].values[-1],CO2["nitrous_oxide"].values[-1],CO2["temperature_change_from_ch4"].values[-1],CO2["temperature_change_from_co2"].values[-1],CO2["temperature_change_from_ghg"].values[-1],CO2["temperature_change_from_no2"].values[-1],CO2["total_ghg"].values[-1],CO2["oil_co2"].values[-1]]
     return render_template("home.html",td1=a[0],td2=c[0],tm1=b[0],tm2=d[0],f1=f1,f2=f2,sd=seaData,cd=cdata)
